@@ -2,6 +2,8 @@
 
 A small Mac app for getting photos off an iPhone and cameras, picking the ones that matter, and storing them without wasting space. It's a prototype.
 
+![Reviewing a group of four similar photos, with the likely best one starred](docs/review.png)
+
 ## Install
 
 Needs an Apple silicon Mac (M1 or later) with macOS 15 or later.
@@ -37,7 +39,13 @@ The first time it opens, choose where your photos should live, such as a folder 
    - **Maybe:** JPEGs are shrunk to HEIC. The original is held for 30 days.
    - **Skip:** moved to `Held for 30 days`.
 
+<img src="docs/finish.png" width="478" alt="The Finish step, showing what happens to keepers, maybes and skipped photos">
+
 Nothing is deleted on its own. After 30 days, the app offers a button that moves held files to the Trash. Changing a choice before then and pressing Finish again brings the original back.
+
+Everything stays sorted by day and camera:
+
+![All photos, grouped by day and camera, with keepers and maybes marked](docs/library.png)
 
 | Key | Does |
 |---|---|
