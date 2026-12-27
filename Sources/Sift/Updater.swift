@@ -13,7 +13,7 @@ final class Updater: ObservableObject {
     static let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
     private var task: Task<Void, Never>?
 
-    /// Looks at most once a day, and stays silent unless there's something new.
+    /// Looks at most once a day while up to date, and stays silent unless there's something new.
     func checkQuietly() {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: "autoUpdateCheck") as? Bool ?? true,
@@ -39,8 +39,13 @@ final class Updater: ObservableObject {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw SiftError("GitHub didn't answer as expected. Try again later.") }
         let latest = try Update.parse(data)
-        UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
-        return Update.isNewer(latest.version, than: Self.current) ? latest : nil
+        guard Update.isNewer(latest.version, than: Self.current) else {
+            UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
+            return nil
+        }
+        // Not counted as today's check, so the button comes back on every launch until the update is installed.
+        UserDefaults.standard.removeObject(forKey: "lastUpdateCheck")
+        return latest
     }
 
     /// Why this copy can't replace itself, if it can't.
