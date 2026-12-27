@@ -26,6 +26,8 @@ struct DeviceFile: @unchecked Sendable {
 @MainActor
 final class DeviceWatcher: NSObject, ObservableObject {
     @Published var sources: [Source] = []
+    /// Tells the import screen what the phone is waiting for.
+    var onLocked: ((String) -> Void)?
     private let browser = ICDeviceBrowser()
     private var waiting: [ObjectIdentifier: CheckedContinuation<Void, Error>] = [:]
 
@@ -88,6 +90,11 @@ final class DeviceWatcher: NSObject, ObservableObject {
         return result
     }
 
+    /// Closing after each import means the next one gets a fresh list, including photos taken since.
+    func close(_ source: Source) {
+        if case .device(let camera) = source.origin, camera.hasOpenSession { camera.requestCloseSession() }
+    }
+
     private func finish(_ key: ObjectIdentifier, _ error: Error?) {
         guard let c = waiting.removeValue(forKey: key) else { return }
         if let error { c.resume(throwing: error) } else { c.resume() }
@@ -120,7 +127,18 @@ extension DeviceWatcher: @preconcurrency ICDeviceBrowserDelegate, @preconcurrenc
         finish(ObjectIdentifier(device), SiftError("The device was disconnected"))
     }
     func device(_ device: ICDevice, didOpenSessionWithError error: Error?) {
-        if let error { finish(ObjectIdentifier(device), error) }
+        guard let error else { return }
+        let key = ObjectIdentifier(device)
+        // A locked phone refuses the connection. Keep asking until it's unlocked or the user presses Stop.
+        let locked = (device as? ICCameraDevice)?.isAccessRestrictedAppleDevice == true || Self.isLocked(error)
+        guard locked, waiting[key] != nil else { finish(key, error); return }
+        onLocked?("Unlock \(device.name ?? "your iPhone") and leave it on the Home Screen. Tap Trust if asked.")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            MainActor.assumeIsolated { if self?.waiting[key] != nil { device.requestOpenSession() } }
+        }
+    }
+    static func isLocked(_ error: Error) -> Bool {
+        (error as NSError).code == -9943 // ICReturnDeviceIsPasscodeLocked
     }
     func device(_ device: ICDevice, didCloseSessionWithError error: Error?) {
         finish(ObjectIdentifier(device), SiftError("The device closed the connection"))

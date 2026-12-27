@@ -38,7 +38,7 @@ Nothing is deleted on its own. After 30 days, the app offers a button that moves
 
 ## Not done yet
 
-- Importing straight from an iPhone or camera over USB is written but hasn't been tried with a real device. Memory cards and folders have been tested with generated samples.
+- Importing over USB has been tried with an iPhone, but not with Live Photos or a camera. Memory cards and folders have been tested with generated samples.
 - Uploading to Google Photos. For now, keepers are placed in a folder.
 - A colour-corrected copy of S-Log video. Clips are labelled and kept as they are.
 - A mirror to a second drive. Maybes exist only on the library drive.

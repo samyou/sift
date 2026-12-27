@@ -16,8 +16,10 @@ struct SiftApp: App {
         .defaultSize(width: 1240, height: 820)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Import Everything New") { if let s = model.devices.sources.first { model.importFrom(s, since: nil) } else { model.importFolder() } }
+                Button("Import Everything New") { model.importFirstDevice(since: nil) }
                     .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(model.folder == nil || model.progress != nil)
+                Button("Import Last 7 Days") { model.importFirstDevice(since: Calendar.current.date(byAdding: .day, value: -7, to: Date())) }
+                    .disabled(model.folder == nil || model.progress != nil)
                 Button("Import a Folder…") { model.importFolder() }.keyboardShortcut("i").disabled(model.folder == nil || model.progress != nil)
                 Button("Open Another Library…") { model.chooseLibrary() }.disabled(model.progress != nil)
                 Divider()
@@ -93,7 +95,7 @@ struct Sidebar: View {
             SwiftUI.Section("Import from") {
                 ForEach(devices.sources) { SourceRow(source: $0) }
                 if devices.sources.isEmpty {
-                    Text("Plug in your iPhone, camera or memory card").font(.callout).foregroundStyle(.secondary)
+                    Text("Plug in your iPhone, camera or memory card").font(.callout).foregroundStyle(.secondary).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
                 Button { model.importFolder() } label: { Label("Choose a folder…", systemImage: "folder") }.buttonStyle(.plain)
             }
@@ -408,7 +410,7 @@ struct ProgressSheet: View {
             Text(p.title).font(.headline)
             if p.total > 0 { ProgressView(value: Double(min(p.done, p.total)), total: Double(p.total)) } else { ProgressView().progressViewStyle(.linear) }
             HStack {
-                Text(p.detail).lineLimit(1).truncationMode(.middle)
+                Text(p.detail).lineLimit(2).truncationMode(.middle).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if p.total > 0 { Text("\(p.done) of \(p.total)").monospacedDigit() }
             }

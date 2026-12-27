@@ -276,6 +276,12 @@ final class AppModel: ObservableObject {
         if panel.runModal() == .OK, let url = panel.url { importFrom(url, name: url.lastPathComponent, since: nil) }
     }
 
+    func importFirstDevice(since: Date?) {
+        if let source = devices.sources.first { importFrom(source, since: since) } else {
+            report = Report(title: "No device found yet", message: "Plug in your iPhone, camera or memory card and wait for it to appear in the sidebar. This can take a few seconds.")
+        }
+    }
+
     func importFrom(_ source: Source, since: Date?) {
         switch source.origin {
         case .card(let url): importFrom(url, name: source.name, since: since)
@@ -334,9 +340,11 @@ final class AppModel: ObservableObject {
 
     private func importDevice(_ source: Source, since: Date?) async {
         guard let folder else { return }
-        progress = Progress(title: "Reading \(source.name)", detail: "Unlock it and tap Trust if asked")
+        progress = Progress(title: "Reading \(source.name)")
+        defer { devices.close(source) }
         var tally = Tally()
         do {
+            devices.onLocked = { [weak self] in self?.progress?.detail = $0 }
             let all = try await devices.files(on: source)
             tally.found = all.count
             let fresh = all.filter { !seen.contains($0.fingerprint) && $0.date >= since ?? .distantPast }
