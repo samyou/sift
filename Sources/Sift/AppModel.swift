@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 import ImageCaptureCore
 import SiftCore
 
@@ -38,6 +39,8 @@ final class AppModel: ObservableObject {
     @Published var photoIndex = 0
     @Published var viewing = false
     @Published var zoomed = false
+    /// The player of the video on screen, if there is one.
+    var player: AVPlayer?
 
     private var seen: Set<String> = []
     private var undoStack: [[(UUID, Status)]] = []
@@ -193,6 +196,14 @@ final class AppModel: ObservableObject {
         photoIndex = by > 0 ? 0 : currentGroup.count - 1
     }
 
+    func playPause() {
+        guard let player else { return }
+        if player.timeControlStatus != .paused { player.pause(); return }
+        // At the end, space plays it again from the start.
+        if let end = player.currentItem?.duration, end.isNumeric, player.currentTime() >= end { player.seek(to: .zero) }
+        player.play()
+    }
+
     func mark(_ status: Status) {
         guard let current, progress == nil else { return }
         change([(current.id, status)])
@@ -246,6 +257,9 @@ final class AppModel: ObservableObject {
         case 126: go(toGroup: groupIndex - 1)
         case 125: if groupIndex < queue.count { go(toGroup: groupIndex + 1) }
         case 36, 76: if current == nil { return false }; keepBest()
+        case 49:
+            guard current?.kind == .video, player != nil else { return false }
+            if !e.isARepeat { playPause() } // holding space shouldn't flicker
         case 53: if section == .review { return false }; viewing = false
         default:
             switch e.charactersIgnoringModifiers?.lowercased() {

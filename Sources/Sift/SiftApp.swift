@@ -347,6 +347,10 @@ struct Viewer: View {
             choice(.maybe, "M", item)
             choice(.skip, "X", item)
             Spacer()
+            if item.kind == .video {
+                Button { model.playPause() } label: { HStack(spacing: 6) { Image(systemName: "playpause.fill"); Text("Play or pause"); Key("Space") } }
+                    .controlSize(.large)
+            }
             if model.currentGroup.count > 1 {
                 Button { model.keepBest() } label: { HStack { Text("Keep best, skip the other \(model.currentGroup.count - 1)"); Key("↩") } }
                     .controlSize(.large).buttonStyle(.borderedProminent)

@@ -73,12 +73,21 @@ struct BigPhoto: View {
 }
 
 struct Clip: View {
+    @EnvironmentObject var model: AppModel
     let url: URL
     @State private var player = AVPlayer()
     var body: some View {
         PlayerView(player: player)
-            .onAppear { player.replaceCurrentItem(with: AVPlayerItem(url: url)) }
-            .onDisappear { player.pause(); player.replaceCurrentItem(with: nil) }
+            .onAppear {
+                player.replaceCurrentItem(with: AVPlayerItem(url: url))
+                model.player = player
+            }
+            .onDisappear {
+                player.pause()
+                player.replaceCurrentItem(with: nil)
+                // The next clip may already have taken over.
+                if model.player === player { model.player = nil }
+            }
     }
 }
 

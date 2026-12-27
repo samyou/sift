@@ -33,6 +33,7 @@ Nothing is deleted on its own. After 30 days, the app offers a button that moves
 | `Return` | Keep the best of the group, skip the rest |
 | `←` `→` | Previous or next photo |
 | `↑` `↓` | Previous or next group |
+| `Space` | Play or pause a video |
 | `Z` or click | Zoom |
 | `⌘Z` | Undo |
 
