@@ -56,6 +56,11 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.handle(event) == true } ? nil : event
         }
         devices.start()
+        // The app's ID changed after the first prototype; carry the library choice over.
+        if UserDefaults.standard.string(forKey: "library") == nil,
+           let old = UserDefaults(suiteName: "local.sift.prototype")?.string(forKey: "library") {
+            UserDefaults.standard.set(old, forKey: "library")
+        }
         let path = ProcessInfo.processInfo.environment["SIFT_LIBRARY"] ?? UserDefaults.standard.string(forKey: "library")
         if let path { open(URL(fileURLWithPath: path)) }
     }

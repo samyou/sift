@@ -2,9 +2,19 @@
 
 A small Mac app for getting photos off an iPhone and cameras, picking the ones that matter, and storing them without wasting space. It's a prototype.
 
-## Build and run
+## Install
 
-Needs macOS 15 or later and Xcode.
+Needs an Apple silicon Mac (M1 or later) with macOS 15 or later.
+
+1. Download the `.dmg` from the [latest release](https://github.com/samyou/sift/releases/latest).
+2. Open it and drag Sift into Applications.
+3. Open Sift and choose where your photos should live.
+
+This is an early version. Keep your own backups, and don't erase a phone or memory card based on Sift alone.
+
+## Build from source
+
+Needs Xcode.
 
 ```bash
 ./build.sh
@@ -36,6 +46,16 @@ Nothing is deleted on its own. After 30 days, the app offers a button that moves
 | `Space` | Play or pause a video |
 | `Z` or click | Zoom |
 | `⌘Z` | Undo |
+
+## Make a release
+
+Set the version in `VERSION`, then run:
+
+```bash
+./release.sh
+```
+
+This signs the app, has Apple notarize it and writes `dist/Sift-<version>.dmg`. The top of the script lists what it needs.
 
 ## Not done yet
 

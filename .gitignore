@@ -1,2 +1,4 @@
 .build/
 Sift.app/
+dist/
+.DS_Store
