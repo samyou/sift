@@ -19,6 +19,11 @@ if args.count >= 4, args[1] == "shrink" {
     }
     exit(0)
 }
+if args.count == 5, args[1] == "verify" {
+    // sift-tool verify <app> <team> <version>  runs the updater's security check
+    do { try Update.verify(URL(fileURLWithPath: args[2]), team: args[3], version: args[4]); print("accepted") } catch { print("refused:", error.localizedDescription) }
+    exit(0)
+}
 guard args.count == 4, args[1] == "try" else { print("usage: sift-tool try <source> <library> | shrink <out> <jpeg>..."); exit(1) }
 let folder = LibraryFolder(URL(fileURLWithPath: args[3]))
 try folder.create()

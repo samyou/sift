@@ -5,16 +5,23 @@ import SiftCore
 struct SiftApp: App {
     @NSApplicationDelegateAdaptor private var delegate: Delegate
     @StateObject private var model = AppModel()
+    @StateObject private var updater = Updater()
+    @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
 
     var body: some Scene {
         Window("Sift", id: "main") {
             RootView()
                 .environmentObject(model)
+                .environmentObject(updater)
                 .frame(minWidth: 900, minHeight: 600)
-                .onAppear { delegate.model = model; model.launch() }
+                .onAppear { delegate.model = model; model.launch(); updater.checkQuietly() }
         }
         .defaultSize(width: 1240, height: 820)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updater.check() }.disabled(model.progress != nil)
+                Toggle("Check for Updates Automatically", isOn: $autoUpdateCheck)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("Import Everything New") { model.importFirstDevice(since: nil) }
                     .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(model.folder == nil || model.progress != nil)
@@ -46,6 +53,7 @@ extension Status {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var updater: Updater
     var body: some View {
         Group {
             if model.folder == nil { Welcome() } else {
@@ -59,6 +67,7 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { model.progress != nil }, set: { _ in })) { ProgressSheet() }
         .sheet(isPresented: $model.showFinish) { FinishSheet() }
         .sheet(item: $model.report) { ReportSheet(report: $0) }
+        .sheet(isPresented: $updater.showSheet) { UpdateSheet(updater: updater) }
     }
 }
 
@@ -88,6 +97,7 @@ struct Welcome: View {
 
 struct Sidebar: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var updater: Updater
     @ObservedObject var devices: DeviceWatcher
 
     var body: some View {
@@ -116,6 +126,10 @@ struct Sidebar: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
+                if let update = updater.update {
+                    Button { updater.showSheet = true } label: { Label("Update to \(update.version)", systemImage: "arrow.down.circle.fill").frame(maxWidth: .infinity) }
+                        .controlSize(.large).tint(.blue).buttonStyle(.borderedProminent).disabled(model.progress != nil)
+                }
                 Button { model.showFinish = true } label: { Text("Finish…").frame(maxWidth: .infinity) }
                     .controlSize(.large)
                     .disabled(model.items.isEmpty)

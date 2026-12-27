@@ -168,4 +168,26 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(Metadata.friendlyDevice(make: "Apple", model: "iPhone 16 Pro"), "iPhone 16 Pro")
         XCTAssertNil(Metadata.friendlyDevice(make: nil, model: nil))
     }
+
+    func testVersionsCompareByNumber() {
+        XCTAssertTrue(Update.isNewer("0.10.0", than: "0.9.0"))
+        XCTAssertTrue(Update.isNewer("1.0", than: "0.9.9"))
+        XCTAssertFalse(Update.isNewer("0.1.0", than: "0.1.0"))
+        XCTAssertFalse(Update.isNewer("0.1", than: "0.1.0"))
+        XCTAssertFalse(Update.isNewer("0.1.0", than: "0.2.0"))
+    }
+
+    func testReleaseFeedOnlyAcceptsDownloadsFromGitHub() throws {
+        func feed(_ url: String) -> Data {
+            Data("""
+            {"tag_name":"v0.2.0","html_url":"https://github.com/samyou/sift/releases/tag/v0.2.0",
+             "assets":[{"name":"notes.txt","browser_download_url":"https://github.com/n"},{"name":"Sift-0.2.0.dmg","browser_download_url":"\(url)"}]}
+            """.utf8)
+        }
+        let update = try Update.parse(feed("https://github.com/samyou/sift/releases/download/v0.2.0/Sift-0.2.0.dmg"))
+        XCTAssertEqual(update.version, "0.2.0")
+        XCTAssertEqual(update.download.lastPathComponent, "Sift-0.2.0.dmg")
+        XCTAssertThrowsError(try Update.parse(feed("https://example.com/Sift-0.2.0.dmg")))
+        XCTAssertThrowsError(try Update.parse(feed("http://github.com/Sift-0.2.0.dmg")))
+    }
 }

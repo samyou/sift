@@ -10,6 +10,8 @@ Needs an Apple silicon Mac (M1 or later) with macOS 15 or later.
 2. Open it and drag Sift into Applications.
 3. Open Sift and choose where your photos should live.
 
+When there's a new version, an update button appears in the sidebar. You can also choose Sift → Check for Updates. Sift asks GitHub for the latest version once a day, which you can turn off in the same menu.
+
 This is an early version. Keep your own backups, and don't erase a phone or memory card based on Sift alone.
 
 ## Build from source
@@ -72,3 +74,7 @@ This signs the app, has Apple notarize it and writes `dist/Sift-<version>.dmg`. 
 - `Tests`: run with `swift test`.
 
 The library's catalog is `.sift/catalog.json` inside the library folder. Photo analysis uses Apple's Vision framework and runs on the Mac.
+
+## License
+
+[MIT](LICENSE)
